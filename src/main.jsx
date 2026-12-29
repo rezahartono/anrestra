@@ -62,6 +62,8 @@ function App(){
   const [search,setSearch]=useState("");
   const [filter,setFilter]=useState("all");
   const [setupOpen,setSetupOpen]=useState(!onboardingComplete);
+  const [installPrompt,setInstallPrompt]=useState(null);
+  const [isInstalled,setIsInstalled]=useState(() => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true);
   const unreadCount=notifications.filter(n=>!n.read).length;
   const { data: dashboardSummary } = useQuery({
     queryKey:["dashboard",year,resolutions],
@@ -76,6 +78,29 @@ function App(){
     }
   });
   useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(""),3200);return()=>clearTimeout(t)}},[toast]);
+  useEffect(()=>{
+    const onBeforeInstall=e=>{
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onInstalled=()=>{setInstallPrompt(null);setIsInstalled(true);setToast("Anrestra berhasil dipasang sebagai aplikasi")};
+    window.addEventListener("beforeinstallprompt",onBeforeInstall);
+    window.addEventListener("appinstalled",onInstalled);
+    return ()=>{
+      window.removeEventListener("beforeinstallprompt",onBeforeInstall);
+      window.removeEventListener("appinstalled",onInstalled);
+    };
+  },[]);
+  const installApp=async()=>{
+    if(!installPrompt){
+      setToast("Pemasangan belum tersedia. Gunakan menu browser untuk memasang aplikasi.");
+      return;
+    }
+    await installPrompt.prompt();
+    const choice=await installPrompt.userChoice;
+    if(choice.outcome==="accepted") setToast("Pemasangan aplikasi sedang diproses");
+    setInstallPrompt(null);
+  };
   const active = resolutions.filter(r=>r.status==="active");
   const avg = dashboardSummary?.averageProgress ?? (active.length ? Math.round(active.reduce((a,r)=>a+pct(r),0)/active.length) : 0);
   const navigate=p=>{setPage(p);setMobileNav(false);window.scrollTo({top:0,behavior:"smooth"})};
@@ -123,6 +148,7 @@ function App(){
         <NavItem icon={Settings} label="Pengaturan" active={page==="settings"} onClick={()=>navigate("settings")}/>
       </nav>
       <div className="sidebar-bottom">
+        {!isInstalled&&<button className="install-app-button" onClick={installApp}><span><Target size={18}/></span><div><strong>Pasang Anrestra</strong><small>Gunakan seperti aplikasi</small></div></button>}
         <div className="inspiration"><Sparkles size={18}/><p><strong>Progress, not perfection.</strong><br/>Langkah kecil tetap berarti.</p></div>
         <button className="profile-button" onClick={()=>navigate("settings")}><span className="avatar">{profile.name?profile.name.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase(): "AN"}</span><span><strong>{profile.name||"Profil belum diisi"}</strong><small>Rencana pribadi</small></span><Ellipsis size={18}/></button>
       </div>
@@ -139,7 +165,7 @@ function App(){
         {page==="checkins"&&<CheckIns checkins={checkins} setCheckins={setCheckins} setToast={setToast}/>}
         {page==="areas"&&<Areas areas={areas} resolutions={resolutions} setAreas={setAreas} setToast={setToast}/>}
         {page==="notifications"&&<Notifications notifications={notifications} setNotifications={setNotifications} profile={profile} navigate={navigate} setToast={setToast}/>}
-        {page==="settings"&&<SettingsPage profile={profile} setProfile={setProfile} exportData={exportData} setToast={setToast}/>}
+        {page==="settings"&&<SettingsPage profile={profile} setProfile={setProfile} exportData={exportData} setToast={setToast} installPrompt={installPrompt} installApp={installApp} isInstalled={isInstalled}/>}
       </div>
     </main>
     {modal==="new"&&<ResolutionForm areas={areas} onSave={saveResolution} onClose={()=>setModal(null)}/>}
@@ -284,7 +310,7 @@ function Notifications({notifications,setNotifications,profile,navigate,setToast
   </>
 }
 
-function SettingsPage({profile,setProfile,exportData,setToast}) {
+function SettingsPage({profile,setProfile,exportData,setToast,installPrompt,installApp,isInstalled}) {
   const [draft,setDraft]=useState(profile);
   const save=e=>{e.preventDefault();setProfile(draft);setToast("Pengaturan berhasil disimpan")};
   const initials=draft.name.trim()?draft.name.trim().split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase(): "AN";
@@ -313,6 +339,7 @@ function SettingsPage({profile,setProfile,exportData,setToast}) {
       </form>
       <section className="panel settings-panel">
         <div className="panel-heading"><div><h3>Data & privasi</h3><p>Kamu memiliki kendali penuh atas data pribadimu.</p></div></div>
+        <div className="settings-data-section pwa-section"><h4>Aplikasi PWA</h4><p>{isInstalled?"Anrestra sudah terpasang sebagai aplikasi.":"Pasang Anrestra untuk akses cepat dan pengalaman seperti aplikasi."}</p>{!isInstalled&&<button className="button primary" onClick={installApp}><Download size={17}/> Pasang aplikasi</button>}{isInstalled&&<span className="installed-label"><CheckCircle2 size={16}/> Aplikasi terpasang</span>}</div>
         <div className="privacy-copy"><p>Data disimpan secara lokal pada browser ini untuk kebutuhan demo. Resolusi, progres, dan catatan check-in tidak dibagikan ke pengguna lain.</p></div>
         <div className="settings-data-section"><h4>Ekspor data</h4><p>Unduh salinan resolusi, progres, area, dan check-in milikmu.</p><div className="export-actions"><button className="button secondary" onClick={()=>exportData("json")}><Download size={17}/> Ekspor JSON</button><button className="button secondary" onClick={()=>exportData("csv")}><Download size={17}/> Ekspor CSV</button></div></div>
         <div className="danger-box"><div><strong>Hapus semua data</strong><p>Tindakan ini menghapus resolusi, check-in, dan pengaturan dari browser secara permanen.</p></div><button className="button danger" onClick={()=>{if(confirm("Hapus semua data lokal? Tindakan ini tidak dapat dibatalkan.")){localStorage.clear();location.reload()}}}><Trash2 size={16}/> Hapus data</button></div>

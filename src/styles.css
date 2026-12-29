@@ -26,6 +26,14 @@
 .settings-data-section{margin:22px 0;padding-top:20px;border-top:1px solid #e5e3df}
 .settings-data-section h4{font-size:13px;margin:0 0 6px}
 .settings-data-section p{font-size:12px;color:#787671;margin:0}
+.install-app-button{width:100%;border:1px solid #d6b6f6;background:#f7f5ff;color:#391c57;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:12px}
+.install-app-button>span{width:34px;height:34px;border-radius:8px;background:#e6e0f5;display:grid;place-items:center;flex:none}
+.install-app-button div{min-width:0}
+.install-app-button strong,.install-app-button small{display:block}
+.install-app-button strong{font-size:12px}
+.install-app-button small{font-size:10px;color:#787671;margin-top:3px}
+.pwa-section .button{margin-top:14px}
+.installed-label{display:inline-flex;align-items:center;gap:7px;color:#1aae39;font-size:12px;font-weight:500;margin-top:12px}
 .notification-summary{background:#0a1530;color:#fff;border-radius:12px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
 .notification-summary>div{display:flex;align-items:center;gap:14px}
 .notification-summary-icon{width:42px;height:42px;border-radius:10px;background:#ffffff18;display:grid;place-items:center}
