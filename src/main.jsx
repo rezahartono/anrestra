@@ -37,6 +37,11 @@ const priorityLabels = { high:"Tinggi", medium:"Sedang", low:"Rendah" };
 const currentYear = new Date().getFullYear();
 const availableYears = Array.from({length:7},(_,i)=>String(currentYear+1-i)).sort((a,b)=>Number(b)-Number(a));
 const areaById = id => AREAS.find(a => a.id === id);
+const languageText={
+  id:{dashboard:"Ringkasan",resolutions:"Resolusiku",checkins:"Check-in & review",notifications:"Notifikasi",areas:"Area kehidupan",settings:"Pengaturan",newResolution:"Resolusi baru",privateSpace:"Ruang pribadi",profile:"Pengaturan",profileDesc:"Atur identitas, preferensi, dan cara aplikasi menyimpan data pribadimu.",language:"Bahasa",languageHelp:"Bahasa antarmuka aplikasi.",save:"Simpan perubahan"},
+  en:{dashboard:"Overview",resolutions:"My resolutions",checkins:"Check-in & review",notifications:"Notifications",areas:"Life areas",settings:"Settings",newResolution:"New resolution",privateSpace:"Personal space",profile:"Settings",profileDesc:"Manage your identity, preferences, and how your data is stored.",language:"Language",languageHelp:"Application interface language.",save:"Save changes"}
+};
+const t=(locale,key)=>languageText[locale]?.[key]||languageText.id[key]||key;
 const pct = r => r.type === "qualitative" ? Math.min(100, Math.round(r.current/r.target*100)) : Math.min(100, Math.round(r.current/r.target*100));
 const formatValue = (r, value) => r.unit === "Rp" ? `Rp${Number(value).toLocaleString("id-ID")}` : `${Number(value).toLocaleString("id-ID")} ${r.unit}`;
 
@@ -46,7 +51,7 @@ function App(){
   const resolutions = useAppStore((s) => s.resolutions) || INITIAL_RESOLUTIONS;
   const areas = useAppStore((s) => s.areas) || AREAS;
   const checkins = useAppStore((s) => s.checkins) || INITIAL_CHECKINS;
-  const profile = useAppStore((s) => s.profile) || {name:"",email:"",timezone:"Asia/Jakarta",reminders:true};
+  const profile = useAppStore((s) => s.profile) || {name:"",email:"",timezone:"Asia/Jakarta",reminders:true,locale:"id"};
   const notifications = useAppStore((s) => s.notifications) || INITIAL_NOTIFICATIONS;
   const onboardingComplete = useAppStore((s) => s.onboardingComplete);
   const setResolutions = useAppStore((s) => s.setResolutions);
@@ -65,6 +70,8 @@ function App(){
   const [installPrompt,setInstallPrompt]=useState(null);
   const [isInstalled,setIsInstalled]=useState(() => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true);
   const unreadCount=notifications.filter(n=>!n.read).length;
+  const locale=profile.locale||"id";
+  useEffect(()=>{document.documentElement.lang=locale;document.title=locale==="id"?"Anrestra - Annual Resolution Tracker":"Anrestra - Annual Resolution Tracker"},[locale]);
   const { data: dashboardSummary } = useQuery({
     queryKey:["dashboard",year,resolutions],
     queryFn: async()=> {
@@ -138,14 +145,14 @@ function App(){
         <ChevronDown size={14}/>
       </label>
       <nav>
-        <div className="nav-label">RUANG PRIBADI</div>
-        <NavItem icon={LayoutDashboard} label="Ringkasan" active={page==="dashboard"} onClick={()=>navigate("dashboard")}/>
-        <NavItem icon={Target} label="Resolusiku" active={page==="resolutions"} onClick={()=>navigate("resolutions")} count={resolutions.length}/>
-        <NavItem icon={CheckCircle2} label="Check-in & review" active={page==="checkins"} onClick={()=>navigate("checkins")}/>
-        <NavItem icon={Bell} label="Notifikasi" active={page==="notifications"} onClick={()=>navigate("notifications")} count={unreadCount}/>
-        <NavItem icon={Leaf} label="Area kehidupan" active={page==="areas"} onClick={()=>navigate("areas")}/>
+        <div className="nav-label">{locale==="id"?"RUANG PRIBADI":"PERSONAL SPACE"}</div>
+        <NavItem icon={LayoutDashboard} label={t(locale,"dashboard")} active={page==="dashboard"} onClick={()=>navigate("dashboard")}/>
+        <NavItem icon={Target} label={t(locale,"resolutions")} active={page==="resolutions"} onClick={()=>navigate("resolutions")} count={resolutions.length}/>
+        <NavItem icon={CheckCircle2} label={t(locale,"checkins")} active={page==="checkins"} onClick={()=>navigate("checkins")}/>
+        <NavItem icon={Bell} label={t(locale,"notifications")} active={page==="notifications"} onClick={()=>navigate("notifications")} count={unreadCount}/>
+        <NavItem icon={Leaf} label={t(locale,"areas")} active={page==="areas"} onClick={()=>navigate("areas")}/>
         <div className="nav-label nav-label-spaced">LAINNYA</div>
-        <NavItem icon={Settings} label="Pengaturan" active={page==="settings"} onClick={()=>navigate("settings")}/>
+        <NavItem icon={Settings} label={t(locale,"settings")} active={page==="settings"} onClick={()=>navigate("settings")}/>
       </nav>
       <div className="sidebar-bottom">
         {!isInstalled&&<button className="install-app-button" onClick={installApp}><span><Target size={18}/></span><div><strong>Pasang Anrestra</strong><small>Gunakan seperti aplikasi</small></div></button>}
@@ -157,7 +164,7 @@ function App(){
       <header className="topbar">
         <button className="icon-button mobile-menu" onClick={()=>setMobileNav(true)} aria-label="Buka menu"><Menu size={21}/></button>
         <div className="breadcrumb"><span>Ruang pribadi</span><span>/</span><strong>{({dashboard:"Ringkasan",resolutions:"Resolusiku",checkins:"Check-in & review",areas:"Area kehidupan",notifications:"Notifikasi",settings:"Pengaturan"})[page]}</strong></div>
-        <div className="top-actions"><button className="icon-button notification" onClick={()=>navigate("notifications")} aria-label={`Buka notifikasi${unreadCount?`, ${unreadCount} belum dibaca`:""}`}><Bell size={19}/>{unreadCount>0&&<i/>}</button>{!isInstalled&&installPrompt&&<button className="button install-header-button" onClick={installApp}><Download size={16}/> Pasang aplikasi</button>}<button className="button primary" onClick={()=>setModal("new")}><Plus size={18}/> Resolusi baru</button></div>
+        <div className="top-actions"><button className="icon-button notification" onClick={()=>navigate("notifications")} aria-label={locale==="id"?`Buka notifikasi${unreadCount?`, ${unreadCount} belum dibaca`:""}`:"Open notifications"}><Bell size={19}/>{unreadCount>0&&<i/>}</button>{!isInstalled&&installPrompt&&<button className="button install-header-button" onClick={installApp}><Download size={16}/> {locale==="id"?"Pasang aplikasi":"Install app"}</button>}<button className="button primary" onClick={()=>setModal("new")}><Plus size={18}/> {t(locale,"newResolution")}</button></div>
       </header>
       <div className="content mx-auto">
         {page==="dashboard"&&<Dashboard resolutions={resolutions} active={active} avg={avg} year={year} navigate={navigate} openResolution={openResolution} setModal={setModal} checkins={checkins} summary={dashboardSummary}/>}
@@ -312,10 +319,11 @@ function Notifications({notifications,setNotifications,profile,navigate,setToast
 
 function SettingsPage({profile,setProfile,exportData,setToast,installPrompt,installApp,isInstalled}) {
   const [draft,setDraft]=useState(profile);
-  const save=e=>{e.preventDefault();setProfile(draft);setToast("Pengaturan berhasil disimpan")};
+  const locale=draft.locale||"id";
+  const save=e=>{e.preventDefault();setProfile(draft);setToast(draft.locale==="id"?"Pengaturan berhasil disimpan":"Settings saved")};
   const initials=draft.name.trim()?draft.name.trim().split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase(): "AN";
   return <>
-    <section className="page-heading"><div><p className="eyebrow">PENGATURAN PRIBADI</p><h1>Pengaturan</h1><p>Atur identitas, preferensi, dan cara aplikasi menyimpan data pribadimu.</p></div></section>
+    <section className="page-heading"><div><p className="eyebrow">{locale==="id"?"PENGATURAN PRIBADI":"PERSONAL SETTINGS"}</p><h1>{t(locale,"profile")}</h1><p>{t(locale,"profileDesc")}</p></div></section>
     <div className="settings-grid">
       <form className="panel settings-panel" onSubmit={save}>
         <div className="panel-heading"><div><h3>Profil & preferensi</h3><p>Informasi ini digunakan pada ruang pribadi milikmu.</p></div></div>
@@ -332,10 +340,10 @@ function SettingsPage({profile,setProfile,exportData,setToast,installPrompt,inst
         </div>
         <div className="form-row">
           <div className="settings-field"><label htmlFor="settings-timezone">Zona waktu</label><select id="settings-timezone" value={draft.timezone} onChange={e=>setDraft({...draft,timezone:e.target.value})}><option>Asia/Jakarta</option><option>Asia/Makassar</option><option>Asia/Jayapura</option></select><small>Menentukan jadwal pengingat.</small></div>
-          <div className="settings-field"><label htmlFor="settings-language">Bahasa</label><select id="settings-language" defaultValue="id"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select><small>Bahasa antarmuka aplikasi.</small></div>
+          <div className="settings-field"><label htmlFor="settings-language">{t(locale,"language")}</label><select id="settings-language" value={locale} onChange={e=>setDraft({...draft,locale:e.target.value})}><option value="id">Bahasa Indonesia</option><option value="en">English</option></select><small>{t(locale,"languageHelp")}</small></div>
         </div>
         <div className="setting-toggle"><div><strong>Pengingat mingguan</strong><p>Munculkan pengingat untuk check-in dan tindakan rutin.</p></div><button type="button" aria-label="Aktifkan pengingat" aria-pressed={draft.reminders} className={`toggle ${draft.reminders?"on":""}`} onClick={()=>setDraft({...draft,reminders:!draft.reminders})}><i/></button></div>
-        <div className="modal-actions"><button type="submit" className="button primary">Simpan perubahan</button></div>
+        <div className="modal-actions"><button type="submit" className="button primary">{t(locale,"save")}</button></div>
       </form>
       <section className="panel settings-panel">
         <div className="panel-heading"><div><h3>Data & privasi</h3><p>Kamu memiliki kendali penuh atas data pribadimu.</p></div></div>
