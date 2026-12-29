@@ -157,7 +157,7 @@ function App(){
       <header className="topbar">
         <button className="icon-button mobile-menu" onClick={()=>setMobileNav(true)} aria-label="Buka menu"><Menu size={21}/></button>
         <div className="breadcrumb"><span>Ruang pribadi</span><span>/</span><strong>{({dashboard:"Ringkasan",resolutions:"Resolusiku",checkins:"Check-in & review",areas:"Area kehidupan",notifications:"Notifikasi",settings:"Pengaturan"})[page]}</strong></div>
-        <div className="top-actions"><button className="icon-button notification" onClick={()=>navigate("notifications")} aria-label={`Buka notifikasi${unreadCount?`, ${unreadCount} belum dibaca`:""}`}><Bell size={19}/>{unreadCount>0&&<i/>}</button><button className="button primary" onClick={()=>setModal("new")}><Plus size={18}/> Resolusi baru</button></div>
+        <div className="top-actions"><button className="icon-button notification" onClick={()=>navigate("notifications")} aria-label={`Buka notifikasi${unreadCount?`, ${unreadCount} belum dibaca`:""}`}><Bell size={19}/>{unreadCount>0&&<i/>}</button>{!isInstalled&&installPrompt&&<button className="button install-header-button" onClick={installApp}><Download size={16}/> Pasang aplikasi</button>}<button className="button primary" onClick={()=>setModal("new")}><Plus size={18}/> Resolusi baru</button></div>
       </header>
       <div className="content mx-auto">
         {page==="dashboard"&&<Dashboard resolutions={resolutions} active={active} avg={avg} year={year} navigate={navigate} openResolution={openResolution} setModal={setModal} checkins={checkins} summary={dashboardSummary}/>}

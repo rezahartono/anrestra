@@ -34,6 +34,7 @@
 .install-app-button small{font-size:10px;color:#787671;margin-top:3px}
 .pwa-section .button{margin-top:14px}
 .installed-label{display:inline-flex;align-items:center;gap:7px;color:#1aae39;font-size:12px;font-weight:500;margin-top:12px}
+.install-header-button{background:#e6e0f5;color:#391c57;border:1px solid #d6b6f6}
 .notification-summary{background:#0a1530;color:#fff;border-radius:12px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
 .notification-summary>div{display:flex;align-items:center;gap:14px}
 .notification-summary-icon{width:42px;height:42px;border-radius:10px;background:#ffffff18;display:grid;place-items:center}
@@ -102,6 +103,21 @@
 .area-option svg{color:var(--primary);flex:none}
 .area-option.selected{border-color:var(--primary);background:#f7f5ff}
 @media(max-width:767px){.setup-backdrop{padding:0}.setup-wizard{min-height:100vh;border-radius:0;grid-template-columns:1fr;overflow:auto}.setup-aside{display:none}.setup-main{padding:24px;min-height:100vh}.setup-form h1{font-size:24px}.year-options{grid-template-columns:1fr}.area-options{grid-template-columns:1fr}.setup-actions{flex-wrap:wrap}.setup-actions>span{width:100%}.setup-actions .button{flex:1}}
+
+@media(max-width:1023px){
+  .install-app-button{display:flex;min-height:44px}
+  .install-header-button{display:inline-flex}
+}
+@media(max-width:767px){
+  .topbar{gap:8px}
+  .top-actions{margin-left:auto;gap:6px}
+  .top-actions .install-header-button{max-width:44px;width:44px;height:44px;padding:0;font-size:0;overflow:hidden}
+  .top-actions .install-header-button svg{width:18px;height:18px;flex:none}
+  .top-actions .install-header-button:before{content:"Pasang";position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .top-actions .notification{flex:none}
+  .top-actions .button.primary{min-width:0}
+  .sidebar-bottom .install-app-button{display:flex}
+}
 
 /* Mobile and tablet refinements */
 @media(max-width:1023px){
@@ -212,6 +228,14 @@
   .setup-top .link-button{font-size:11px}
   .setup-form h1{font-size:22px}
   .setup-actions .button{min-width:0}
+}
+
+@media(max-width:767px){
+  .top-actions .install-header-button{font-size:0}
+  .top-actions .install-header-button svg{display:block}
+  .top-actions .button.primary{font-size:12px}
+  .sidebar-bottom .install-app-button{position:relative;z-index:2}
+  .sidebar-bottom .inspiration{margin-top:8px}
 }
 
 @media(pointer:coarse){
