@@ -286,7 +286,54 @@ function ProgressModal({resolution:r,onSave,onClose}){const [value,setValue]=use
 
 function CheckIns({checkins,setCheckins,setToast}){const [form,setForm]=useState({wins:"",blockers:"",next:"",lesson:""});const [editing,setEditing]=useState(false);const save=e=>{e.preventDefault();setCheckins([{id:`c${Date.now()}`,period:"Minggu ini",date:new Date().toISOString().slice(0,10),wins:form.wins,blockers:form.blockers,next:form.next,lesson:form.lesson},...checkins]);setForm({wins:"",blockers:"",next:"",lesson:""});setEditing(false);setToast("Check-in mingguan berhasil disimpan")};return <><section className="page-heading"><div><p className="eyebrow">REFLEKSI REGULER</p><h1>Check-in & review</h1><p>Luangkan waktu untuk memahami kemajuan dan menyusun langkah berikutnya.</p></div><button className="button primary" onClick={()=>setEditing(!editing)}><Plus size={18}/>{editing?"Tutup formulir":"Check-in mingguan"}</button></section><div className="checkin-grid"><section className={`panel checkin-form ${editing?"visible":""}`}><div className="panel-heading"><div><h3>Check-in minggu ini</h3><p>Jawaban boleh kosong dan disimpan sebagai catatan pribadi.</p></div><span className="calendar-chip"><CalendarDays size={16}/> Minggu ke-53</span></div>{editing?<form className="form" onSubmit={save}><label>Apa kemajuan paling berarti minggu ini?<textarea value={form.wins} onChange={e=>setForm({...form,wins:e.target.value})} placeholder="Tuliskan satu hal yang membanggakan..." /></label><label>Apa yang menghambat?<textarea value={form.blockers} onChange={e=>setForm({...form,blockers:e.target.value})} placeholder="Hambatan, keadaan, atau prioritas lain..." /></label><label>Apa satu langkah terpenting minggu depan?<textarea value={form.next} onChange={e=>setForm({...form,next:e.target.value})} placeholder="Langkah kecil yang paling membantu..." /></label><div className="modal-actions"><button type="button" className="button secondary" onClick={()=>setEditing(false)}>Batal</button><button type="submit" className="button primary">Simpan check-in</button></div></form>:<div className="checkin-prompt"><span className="prompt-icon"><Sparkles size={24}/></span><h3>Mulai dengan satu pertanyaan.</h3><p>Tidak perlu menjawab semuanya. Catat apa yang paling berguna untukmu saat ini.</p><button className="button primary" onClick={()=>setEditing(true)}>Mulai sekarang</button></div>}</section><section className="panel history-panel"><div className="panel-heading"><div><h3>Riwayat refleksi</h3><p>Catatan pribadi yang bisa kamu tinjau.</p></div></div>{checkins.length?checkins.map(c=><article className="checkin-entry" key={c.id}><div><span className="entry-date">{new Date(c.date).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}</span><h4>{c.period}</h4></div>{c.wins&&<p><strong>Kemajuan</strong>{c.wins}</p>}{c.blockers&&<p><strong>Hambatan</strong>{c.blockers}</p>}{c.next&&<p><strong>Langkah berikutnya</strong>{c.next}</p>}</article>):<EmptyState icon={CheckCircle2} title="Belum ada check-in" text="Simpan check-in mingguan pertama untuk mulai melihat riwayat refleksi." action="Mulai check-in" onAction={()=>setEditing(true)}/>}</section></div></>}
 
-function Areas({areas,resolutions,setAreas,setToast}){const [newArea,setNewArea]=useState("");const add=e=>{e.preventDefault();if(!newArea.trim())return;setAreas([...areas,{id:`a${Date.now()}`,name:newArea,icon:"✨",color:"#fef7d6",isActive:true}]);setNewArea("");setToast("Area kehidupan baru berhasil ditambahkan")};return <><section className="page-heading"><div><p className="eyebrow">HIDUP YANG SEIMBANG</p><h1>Area kehidupan</h1><p>Kelola kategori yang ingin kamu beri perhatian.</p></div></section><div className="areas-grid">{areas.map(a=>{const count=resolutions.filter(r=>r.areaId===a.id).length;return <article className="area-card" key={a.id}><span className="area-icon large" style={{background:a.color}}>{a.icon}</span><div><h3>{a.name}</h3><p>{count} resolusi</p></div><button className="icon-button" onClick={()=>setAreas(areas.map(x=>x.id===a.id?{...x,isActive:x.isActive===false}:x))} aria-label={a.isActive===false?"Aktifkan":"Nonaktifkan"}><span className={`toggle ${a.isActive!==false?"on":""}`}><i/></span></button></article>})}</div><form className="add-area panel" onSubmit={add}><div><h3>Tambah area baru</h3><p>Buat kategori yang sesuai dengan hidupmu.</p></div><div className="inline-form"><input value={newArea} onChange={e=>setNewArea(e.target.value)} placeholder="Nama area kehidupan"/></div><button className="button primary" type="submit"><Plus size={17}/> Tambah area</button></form></>}
+function Areas({areas,resolutions,setAreas,setToast}) {
+  const [newArea,setNewArea]=useState("");
+  const [selectedIcon,setSelectedIcon]=useState("✨");
+  const [editingArea,setEditingArea]=useState(null);
+  const [editName,setEditName]=useState("");
+  const [editIcon,setEditIcon]=useState("✨");
+  const iconOptions=["✨","🌱","🎯","💪","🧠","❤️","💼","💰","📚","🏠","🎨","🎵","🌍","☕","✈️","👥"];
+  const add=e=>{
+    e.preventDefault();
+    if(!newArea.trim())return;
+    setAreas([...areas,{id:`a${Date.now()}`,name:newArea.trim(),icon:selectedIcon,color:"#fef7d6",isActive:true}]);
+    setNewArea("");
+    setSelectedIcon("✨");
+    setToast("Area kehidupan baru berhasil ditambahkan");
+  };
+  const startEdit=area=>{
+    setEditingArea(area);
+    setEditName(area.name);
+    setEditIcon(area.icon);
+  };
+  const saveEdit=e=>{
+    e.preventDefault();
+    if(!editName.trim())return;
+    setAreas(prev=>(prev||areas).map(a=>a.id===editingArea.id?{...a,name:editName.trim(),icon:editIcon}:a));
+    setEditingArea(null);
+    setToast("Area kehidupan berhasil diperbarui");
+  };
+  const deleteArea=area=>{
+    const used=resolutions.some(r=>r.areaId===area.id);
+    const message=used?"Area ini masih digunakan resolusi. Hapus area dan pertahankan resolusi sebagai arsip?":"Hapus area kehidupan ini? Tindakan ini tidak dapat dibatalkan.";
+    if(!confirm(message))return;
+    setAreas(prev=>(prev||areas).filter(a=>a.id!==area.id));
+    setToast(used?"Area dihapus; resolusi terkait tetap tersimpan":"Area kehidupan berhasil dihapus");
+  };
+  return <>
+    <section className="page-heading"><div><p className="eyebrow">HIDUP YANG SEIMBANG</p><h1>Area kehidupan</h1><p>Kelola kategori yang ingin kamu beri perhatian.</p></div></section>
+    <div className="areas-grid">{areas.map(a=>{const count=resolutions.filter(r=>r.areaId===a.id).length;const isDefault=["health","mental","career","finance","learning","family","growth"].includes(a.id);return <article className="area-card" key={a.id}><span className="area-icon large" style={{background:a.color}}>{a.icon}</span><div><h3>{a.name}</h3><p>{count} resolusi{isDefault&&" · Area bawaan"}</p></div>{isDefault?<span className="default-area-label">Bawaan</span>:<div className="area-card-actions"><button className="icon-button" onClick={()=>startEdit(a)} aria-label={`Edit ${a.name}`}><span aria-hidden="true">✎</span></button><button className="icon-button delete" onClick={()=>deleteArea(a)} aria-label={`Hapus ${a.name}`}><Trash2 size={16}/></button></div>}<button className="icon-button" onClick={()=>setAreas(areas.map(x=>x.id===a.id?{...x,isActive:x.isActive===false}:x))} aria-label={a.isActive===false?"Aktifkan":"Nonaktifkan"}><span className={`toggle ${a.isActive!==false?"on":""}`}><i/></span></button></article>})}</div>
+    {editingArea&&<div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setEditingArea(null)}><section className="modal" role="dialog" aria-modal="true"><div className="modal-header"><div><h2>Edit area kehidupan</h2><p>Ubah nama atau ikon area buatan pengguna.</p></div><button className="icon-button" onClick={()=>setEditingArea(null)} aria-label="Tutup"><X size={20}/></button></div><form className="form" onSubmit={saveEdit}><label>Nama area<input autoFocus value={editName} onChange={e=>setEditName(e.target.value)} /></label><fieldset className="icon-picker"><legend>Pilih ikon</legend><div className="icon-options">{iconOptions.map(icon=><button type="button" key={icon} className={editIcon===icon?"selected":""} onClick={()=>setEditIcon(icon)} aria-label={`Pilih ikon ${icon}`} aria-pressed={editIcon===icon}>{icon}</button>)}</div></fieldset><div className="modal-actions"><button type="button" className="button secondary" onClick={()=>setEditingArea(null)}>Batal</button><button type="submit" className="button primary">Simpan perubahan</button></div></form></section></div>}
+    <form className="add-area panel" onSubmit={add}>
+      <div className="add-area-heading"><h3>Tambah area baru</h3><p>Buat kategori yang sesuai dengan hidupmu.</p></div>
+      <div className="add-area-fields">
+        <div className="inline-form"><label htmlFor="new-area-name">Nama area</label><input id="new-area-name" value={newArea} onChange={e=>setNewArea(e.target.value)} placeholder="Contoh: Kreativitas" /></div>
+        <fieldset className="icon-picker"><legend>Pilih ikon</legend><div className="icon-options">{iconOptions.map(icon=><button type="button" key={icon} className={selectedIcon===icon?"selected":""} onClick={()=>setSelectedIcon(icon)} aria-label={`Pilih ikon ${icon}`} aria-pressed={selectedIcon===icon}>{icon}</button>)}</div></fieldset>
+      </div>
+      <button className="button primary" type="submit"><Plus size={17}/> Tambah area</button>
+    </form>
+  </>
+}
 
 function Notifications({notifications,setNotifications,profile,navigate,setToast}) {
   const [filter,setFilter]=useState("all");

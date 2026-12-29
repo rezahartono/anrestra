@@ -26,6 +26,21 @@
 .settings-data-section{margin:22px 0;padding-top:20px;border-top:1px solid #e5e3df}
 .settings-data-section h4{font-size:13px;margin:0 0 6px}
 .settings-data-section p{font-size:12px;color:#787671;margin:0}
+.add-area{align-items:flex-start;flex-wrap:wrap}
+.add-area-heading{flex:1 1 180px}
+.add-area-fields{flex:2 1 420px;min-width:0}
+.inline-form{display:flex;flex-direction:column;gap:7px;min-width:0}
+.inline-form label,.icon-picker legend{font-size:12px;font-weight:600;color:#1a1a1a}
+.inline-form input{width:100%;min-width:0}
+.icon-picker{border:0;padding:0;margin:14px 0 0;min-width:0}
+.icon-picker legend{margin-bottom:8px;padding:0}
+.icon-options{display:flex;gap:8px;flex-wrap:wrap}
+.icon-options button{width:40px;height:40px;border:1px solid #e5e3df;border-radius:8px;background:#fff;font-size:18px;display:grid;place-items:center}
+.icon-options button.selected{border:2px solid #5645d4;background:#f7f5ff}
+.area-card-actions{display:flex;gap:2px}
+.area-card-actions .icon-button{width:32px;height:32px}
+.area-card-actions .delete{color:#c92a2a}
+.default-area-label{font-size:10px;color:#787671;background:#f0eeec;border-radius:999px;padding:4px 8px;white-space:nowrap}
 .install-app-button{width:100%;border:1px solid #d6b6f6;background:#f7f5ff;color:#391c57;border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:12px}
 .install-app-button>span{width:34px;height:34px;border-radius:8px;background:#e6e0f5;display:grid;place-items:center;flex:none}
 .install-app-button div{min-width:0}
@@ -236,6 +251,14 @@
   .top-actions .button.primary{font-size:12px}
   .sidebar-bottom .install-app-button{position:relative;z-index:2}
   .sidebar-bottom .inspiration{margin-top:8px}
+}
+@media(max-width:767px){
+  .add-area{display:flex;flex-direction:column;align-items:stretch}
+  .add-area-heading,.add-area-fields{flex:none;width:100%}
+  .add-area>.button{width:100%}
+  .icon-options button{width:44px;height:44px}
+  .area-card{flex-wrap:wrap}
+  .area-card-actions{margin-left:auto}
 }
 
 @media(pointer:coarse){
